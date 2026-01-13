@@ -1,32 +1,60 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { loadRecords, saveRecord, exportRecords, importRecords } from "@/lib/storage";
+import { loadRecords, exportRecords, importRecords } from "@/lib/storage";
 import { RecordItem } from "@/lib/types";
 
-/**
- * 将训练记录分组统计总时长
- * @param list 记录列表
- */
-function summarizeByType(list: RecordItem[]) {
-  const map = new Map<string, number>();
-  for (const r of list) {
-    map.set(r.type, (map.get(r.type) || 0) + r.durationSec);
-  }
-  return Array.from(map.entries()).map(([type, sec]) => ({ type, minutes: Math.round(sec / 60) }));
+const TYPE_MAP: Record<string, string> = {
+  "saccades": "极速眼跳",
+  "near-far": "远近切换",
+  "convergence": "集合追踪",
+  "session-summary": "每日全套训练",
+  "pl": "感知学习",
+};
+
+function getTypeName(type: string) {
+  return TYPE_MAP[type] || type;
 }
 
 export default function RecordsPage() {
   const [records, setRecords] = useState<RecordItem[]>([]);
+  
   useEffect(() => {
     setRecords(loadRecords());
   }, []);
+
+  // Filter for session summaries
+  const sessions = records.filter(r => r.type === "session-summary");
+  const totalMinutes = Math.round(records.reduce((acc, r) => acc + r.durationSec, 0) / 60);
+  const totalSessions = sessions.length;
+
+  // Calculate simple streak
+  // Sort sessions by date desc
+  const sortedSessions = [...sessions].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  let streak = 0;
+  if (sortedSessions.length > 0) {
+    let lastDate = new Date(sortedSessions[0].date);
+    streak = 1;
+    // This is a very rough streak calc
+    for (let i = 1; i < sortedSessions.length; i++) {
+      const current = new Date(sortedSessions[i].date);
+      const diffDays = Math.floor((lastDate.getTime() - current.getTime()) / (1000 * 3600 * 24));
+      if (diffDays === 1) {
+        streak++;
+        lastDate = current;
+      } else if (diffDays === 0) {
+        continue; // Same day
+      } else {
+        break;
+      }
+    }
+  }
 
   return (
     <section>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 32 }}>
         <div>
-          <h1>训练记录</h1>
-          <p style={{ color: "var(--text-secondary)", marginBottom: 0 }}>查看您的历史训练数据与统计</p>
+          <h1>训练档案</h1>
+          <p style={{ color: "var(--text-secondary)", marginBottom: 0 }}>您的视力恢复之旅</p>
         </div>
         <div style={{ display: "flex", gap: 12 }}>
           <button
@@ -41,10 +69,10 @@ export default function RecordsPage() {
               URL.revokeObjectURL(url);
             }}
           >
-            导出 JSON
+            导出数据
           </button>
           <label className="btn btn-secondary" style={{ cursor: "pointer" }}>
-            导入 JSON
+            导入数据
             <input
               type="file"
               accept="application/json"
@@ -61,59 +89,71 @@ export default function RecordsPage() {
         </div>
       </div>
 
-      <div className="grid-2">
-        <div className="card">
-          <h2>📊 训练统计</h2>
-          {records.length > 0 ? (
-            <ul style={{ paddingLeft: 20 }}>
-              {summarizeByType(records).map((s) => (
-                <li key={s.type} style={{ marginBottom: 8, fontSize: "1.1rem" }}>
-                  <span style={{ fontWeight: 500 }}>{s.type}</span>: {s.minutes} 分钟
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p style={{ color: "var(--text-secondary)" }}>暂无数据</p>
-          )}
+      {/* Stats Cards */}
+      <div className="grid-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", marginBottom: 32 }}>
+        <div className="card" style={{ textAlign: "center", padding: 24 }}>
+          <div style={{ fontSize: "2.5rem", fontWeight: "bold", color: "var(--primary-color)" }}>{totalSessions}</div>
+          <div style={{ color: "var(--text-secondary)" }}>完成训练 (次)</div>
         </div>
+        <div className="card" style={{ textAlign: "center", padding: 24 }}>
+          <div style={{ fontSize: "2.5rem", fontWeight: "bold", color: "var(--primary-color)" }}>{totalMinutes}</div>
+          <div style={{ color: "var(--text-secondary)" }}>累计时长 (分钟)</div>
+        </div>
+        <div className="card" style={{ textAlign: "center", padding: 24 }}>
+          <div style={{ fontSize: "2.5rem", fontWeight: "bold", color: "var(--primary-color)" }}>{streak}</div>
+          <div style={{ color: "var(--text-secondary)" }}>连续打卡 (天)</div>
+        </div>
+      </div>
 
-        <div className="card">
-          <h2>🕒 近期记录</h2>
-          <div style={{ maxHeight: 400, overflowY: "auto" }}>
+      <div className="grid-2">
+        <div className="card" style={{ gridColumn: "span 2" }}>
+          <h2>📜 详细记录</h2>
+          <div style={{ maxHeight: 600, overflowY: "auto" }}>
             {records.length > 0 ? (
               <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
                 {records.slice().reverse().map((r) => (
                   <li key={r.id} style={{ 
-                    padding: "12px 0", 
-                    borderBottom: "1px solid var(--border-color)"
+                    padding: "16px", 
+                    borderBottom: "1px solid var(--border-color)",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    background: r.type === "session-summary" ? "var(--background-color)" : "transparent",
+                    borderRadius: r.type === "session-summary" ? 8 : 0,
+                    marginBottom: r.type === "session-summary" ? 8 : 0
                   }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                      <strong style={{ color: "var(--primary-color)" }}>{r.type}</strong>
-                      <span style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>
-                        {new Date(r.date).toLocaleString()}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: "0.95rem" }}>
-                      时长: {Math.round(r.durationSec / 60)} 分钟 | 强度: {r.rpe}/5
-                      {r.note && <span style={{ marginLeft: 8, color: "var(--text-secondary)" }}>({r.note})</span>}
-                    </div>
-                    {r.data?.type === "assessment" && (
-                      <div style={{ 
-                        marginTop: 8, 
-                        background: "var(--accent-color)", 
-                        padding: "8px 12px", 
-                        borderRadius: 4,
-                        fontSize: "0.9rem",
-                        color: "var(--primary-hover)"
-                      }}>
-                        <strong>NPC 评估:</strong> 破裂点 {r.data.breakPoint} cm, 恢复点 {r.data.recoveryPoint} cm
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <strong style={{ 
+                          fontSize: r.type === "session-summary" ? "1.1rem" : "1rem",
+                          color: r.type === "session-summary" ? "var(--primary-color)" : "var(--text-main)" 
+                        }}>
+                          {getTypeName(r.type)}
+                        </strong>
+                        {r.sessionId && <span style={{ fontSize: "0.8rem", background: "#eee", padding: "2px 6px", borderRadius: 4 }}>Session Part</span>}
                       </div>
+                      <div style={{ fontSize: "0.9rem", color: "var(--text-secondary)", marginTop: 4 }}>
+                        {new Date(r.date).toLocaleString()} | 时长: {Math.round(r.durationSec)} 秒
+                        {r.note && <span style={{ marginLeft: 8 }}>- {r.note}</span>}
+                      </div>
+                      {/* Show extra data if available */}
+                      {r.data && (
+                        <div style={{ fontSize: "0.85rem", color: "#666", marginTop: 4 }}>
+                           {JSON.stringify(r.data).slice(0, 100)}...
+                        </div>
+                      )}
+                    </div>
+                    {r.type === "session-summary" && (
+                      <div style={{ fontSize: "1.5rem" }}>🏅</div>
                     )}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p style={{ color: "var(--text-secondary)" }}>暂无记录</p>
+              <div style={{ textAlign: "center", padding: 40, color: "var(--text-secondary)" }}>
+                <p>暂无训练记录，快去开始第一次训练吧！</p>
+                <a href="/training" className="btn btn-primary">开始训练</a>
+              </div>
             )}
           </div>
         </div>

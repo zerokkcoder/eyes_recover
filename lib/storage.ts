@@ -1,7 +1,6 @@
-import { PlanItem, RecordItem } from "./types";
+import { RecordItem } from "./types";
 
 const KEY_RECORDS = "eyes.records.v1";
-const KEY_PLAN = "eyes.plan.v1";
 
 /**
  * 读取所有训练记录
@@ -52,26 +51,3 @@ export function importRecords(jsonText: string) {
   }
 }
 
-/**
- * 读取训练计划
- */
-export function loadPlan(): PlanItem[] {
-  if (typeof window === "undefined") return [];
-  const txt = window.localStorage.getItem(KEY_PLAN);
-  if (!txt) return [];
-  try {
-    const arr = JSON.parse(txt) as PlanItem[];
-    return Array.isArray(arr) ? arr : [];
-  } catch {
-    return [];
-  }
-}
-
-/**
- * 保存训练计划
- * @param plan 计划数组
- */
-export function savePlan(plan: PlanItem[]) {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(KEY_PLAN, JSON.stringify(plan));
-}

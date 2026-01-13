@@ -14,14 +14,15 @@ export default function RootLayout({
     <html lang="zh-CN">
       <body>
         <header className="header">
-          <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px' }}>
-            <a href="/" style={{ fontSize: '1.25rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '1.5rem' }}>👁️</span> Eyes Recover
+          <div className="container header-container">
+            <a href="/" className="logo-link">
+              <span style={{ fontSize: '1.5rem' }}>👁️</span>
+              <span className="logo-text">Eyes Recover</span>
             </a>
-            <nav style={{ display: "flex", gap: 8 }}>
-              <a href="/exercises" className="nav-link">互动练习</a>
-              <a href="/plan" className="nav-link">训练计划</a>
-              <a href="/records" className="nav-link">训练记录</a>
+            <nav className="nav-menu">
+              <a href="/training" className="nav-link">每日挑战</a>
+              <a href="/exercises" className="nav-link">练习库</a>
+              <a href="/records" className="nav-link">档案</a>
             </nav>
           </div>
         </header>

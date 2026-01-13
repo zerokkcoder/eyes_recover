@@ -18,14 +18,15 @@
   --spacing-lg: 24px;
   --spacing-xl: 32px;
   
-  /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-full: 9999px;
-  
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  /* Header Height */
+  --header-height: 64px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --spacing-lg: 16px;
+    --spacing-xl: 24px;
+  }
 }
 
 * {
@@ -40,6 +41,7 @@ body {
   color: var(--text-main);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  font-size: 16px;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -49,14 +51,19 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 h1 {
-  font-size: 2rem;
+  font-size: 1.75rem;
   margin-bottom: var(--spacing-lg);
 }
 
 h2 {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   margin-bottom: var(--spacing-md);
   color: var(--secondary-color);
+}
+
+@media (min-width: 768px) {
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.5rem; }
 }
 
 a {
@@ -84,10 +91,16 @@ p {
 .card {
   background: var(--surface-color);
   border-radius: var(--radius-md);
-  padding: var(--spacing-lg);
+  padding: var(--spacing-md); /* Reduced mobile padding */
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-color);
   transition: transform 0.2s, box-shadow 0.2s;
+}
+
+@media (min-width: 768px) {
+  .card {
+    padding: var(--spacing-lg);
+  }
 }
 
 .card:hover {
@@ -135,6 +148,28 @@ p {
   gap: var(--spacing-lg);
 }
 
+.grid-home {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-lg);
+}
+
+@media (min-width: 768px) {
+  .grid-home {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .col-span-2 {
+    grid-column: span 2;
+  }
+}
+
+.card-featured {
+  text-align: center;
+  padding: var(--spacing-xl);
+  background: linear-gradient(135deg, var(--surface-color) 0%, #e6fffa 100%);
+  border: 2px solid #B2F5EA;
+}
+
 .flex-center {
   display: flex;
   align-items: center;
@@ -176,6 +211,37 @@ input:focus, select:focus {
   top: 0;
   z-index: 100;
   box-shadow: var(--shadow-sm);
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  padding: 0 var(--spacing-md);
+}
+
+.logo-link {
+  font-size: 1.25rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-menu {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .logo-text {
+    display: none;
+  }
+  .nav-link {
+    padding: 6px 10px;
+    font-size: 0.9rem;
+  }
 }
 
 .footer {

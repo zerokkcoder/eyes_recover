@@ -4,24 +4,28 @@ export default function HomePage() {
       <div style={{ textAlign: "center", marginBottom: 48 }}>
         <h1 style={{ fontSize: "2.5rem", marginBottom: 16 }}>科学、循证的视功能训练</h1>
         <p style={{ fontSize: "1.2rem", maxWidth: 700, margin: "0 auto", color: "var(--text-secondary)" }}>
-          我们依据随机对照试验与系统综述，提供用于缓解数字眼疲劳、训练集合不足、支持弱视感知学习的交互练习与可执行计划。
+          我们依据随机对照试验与系统综述，提供用于缓解数字眼疲劳、训练集合不足、支持弱视感知学习的交互练习。
         </p>
       </div>
 
-      <div className="grid-2">
-        <div className="card">
-          <h2>🎯 互动练习</h2>
-          <p>提供近远聚焦、眼跳练习、集合/辐辏训练（CI 相关）等多种专业视觉训练。</p>
-          <a href="/exercises" className="btn btn-primary">开始练习 →</a>
+      <div className="grid-home">
+        <div className="card card-featured col-span-2">
+          <h2 style={{ fontSize: "2rem", color: "var(--primary-color)", marginBottom: 16 }}>🚀 每日训练挑战</h2>
+          <p style={{ fontSize: "1.1rem", marginBottom: 32 }}>
+            只需 5 分钟，完成一套完整的视力恢复流程。<br/>包含眼跳、调节灵敏度与集合训练。
+          </p>
+          <a href="/training" className="btn btn-primary" style={{ padding: "12px 32px", fontSize: "1.1rem" }}>开始今日训练 →</a>
         </div>
-        <div className="card">
-          <h2>📅 智能计划</h2>
-          <p>根据您的康复目标（舒适用眼、弱视改善等）与时间预算，自动生成每周任务表。</p>
-          <a href="/plan" className="btn btn-secondary">生成计划</a>
+        
+        <div className="card" style={{ display: "flex", flexDirection: "column" }}>
+          <h2>🎯 单项练习</h2>
+          <p style={{ flex: 1 }}>针对性强化特定视觉功能，如近远聚焦、集合/辐辏等。</p>
+          <a href="/exercises" className="btn btn-secondary">浏览练习库</a>
         </div>
-        <div className="card">
+        
+        <div className="card" style={{ display: "flex", flexDirection: "column" }}>
           <h2>📊 进度追踪</h2>
-          <p>详细记录每次训练的时长、主观强度（RPE）与反馈，支持数据导出分析。</p>
+          <p style={{ flex: 1 }}>查看每日训练完成情况与能力评估数据。</p>
           <a href="/records" className="btn btn-secondary">查看记录</a>
         </div>
       </div>
