@@ -5,6 +5,7 @@ import { SaccadesGame } from "@/components/games/SaccadesGame";
 import { NearFarGame } from "@/components/games/NearFarGame";
 import { ConvergenceGame } from "@/components/games/ConvergenceGame";
 import { GaborGame } from "@/components/games/GaborGame";
+import { DichopticGame } from "@/components/games/DichopticGame";
 import { saveRecord } from "@/lib/storage";
 
 const LEVELS = [
@@ -12,6 +13,7 @@ const LEVELS = [
   { id: "near-far", title: "远近切换", Component: NearFarGame },
   { id: "convergence", title: "集合追踪", Component: ConvergenceGame },
   { id: "perception", title: "弱视感知", Component: GaborGame },
+  { id: "dichoptic", title: "二眼分视", Component: DichopticGame },
 ];
 
 export default function TrainingSessionPage() {
