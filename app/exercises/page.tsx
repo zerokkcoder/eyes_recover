@@ -24,6 +24,12 @@ export default function ExercisesPage() {
           <p style={{ color: "var(--text-secondary)", minHeight: 48 }}>针对集合不足 (CI) 的家庭强化训练，改善双眼协调能力。</p>
           <a href="/exercises/convergence" className="btn btn-primary" style={{ width: "100%" }}>开始训练</a>
         </div>
+        <div className="card">
+          <div style={{ fontSize: "2rem", marginBottom: 16 }}>🎯</div>
+          <h3>弱视感知训练</h3>
+          <p style={{ color: "var(--text-secondary)", minHeight: 48 }}>利用 Gabor 视标进行对比度与方向辨别训练，刺激视觉皮层发育，提升视敏度。</p>
+          <a href="/exercises/perception" className="btn btn-primary" style={{ width: "100%" }}>开始挑战</a>
+        </div>
       </div>
     </section>
   );

@@ -118,8 +118,8 @@ export function SaccadesGame({ onComplete }: SaccadesGameProps) {
               width: 30,
               height: 30,
               borderRadius: "50%",
-              background: "var(--primary-color)",
-              boxShadow: "0 0 10px rgba(74, 143, 104, 0.5)",
+              background: "#ef4444",
+              boxShadow: "0 0 10px rgba(239, 68, 68, 0.5)",
               transition: "transform 0.1s"
             }}
           />

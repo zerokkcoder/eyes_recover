@@ -9,6 +9,7 @@ const TYPE_MAP: Record<string, string> = {
   "convergence": "集合追踪",
   "session-summary": "每日全套训练",
   "pl": "感知学习",
+  "perception": "弱视感知训练",
 };
 
 function getTypeName(type: string) {
