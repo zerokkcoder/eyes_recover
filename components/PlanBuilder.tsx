@@ -55,41 +55,47 @@ export function PlanBuilder(props: PlanBuilderProps) {
   }, [template, budgetMin]);
 
   return (
-    <div style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16 }}>
-      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-        <label>
-          目标：
+    <div className="card">
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-end", marginBottom: 24 }}>
+        <label style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <span style={{ fontWeight: 500, color: "var(--text-main)" }}>训练目标</span>
           <select
             value={goal}
             onChange={(e) =>
               setGoal(e.target.value as "舒适用眼" | "集合不足支持" | "弱视感知学习")
             }
+            style={{ minWidth: 200 }}
           >
             <option>舒适用眼</option>
             <option>集合不足支持</option>
             <option>弱视感知学习</option>
           </select>
         </label>
-        <label>
-          每周时间预算（分钟）：
+        <label style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <span style={{ fontWeight: 500, color: "var(--text-main)" }}>每周时间预算（分钟）</span>
           <input
             type="number"
             value={budgetMin}
             min={60}
             max={600}
             onChange={(e) => setBudgetMin(parseInt(e.target.value || "0", 10))}
+            style={{ width: 120 }}
           />
         </label>
-        <button onClick={() => onChange(scaled)}>保存计划</button>
+        <button className="btn btn-primary" onClick={() => onChange(scaled)}>保存计划</button>
       </div>
-      <ul style={{ marginTop: 12 }}>
-        {scaled.map((p) => (
-          <li key={p.id}>
-            {p.name}：每周 {p.sessions} 次，每次 {p.minutes} 分钟
-          </li>
-        ))}
-      </ul>
-      <p style={{ color: "#666" }}>
+      
+      <div style={{ background: "var(--background-color)", padding: 16, borderRadius: 8 }}>
+        <h3 style={{ fontSize: "1.1rem", marginBottom: 16 }}>建议方案</h3>
+        <ul style={{ paddingLeft: 20, margin: 0 }}>
+          {scaled.map((p) => (
+            <li key={p.id} style={{ marginBottom: 8 }}>
+              <strong>{p.name}</strong>：每周 {p.sessions} 次，每次 {p.minutes} 分钟
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", marginTop: 16 }}>
         注：弱视训练与集合不足的正式治疗建议遵循医生处方与随访；户外时间有助于预防近视发生。
       </p>
     </div>

@@ -42,6 +42,7 @@ export default function SaccadesPage() {
     const handler = (e: KeyboardEvent) => {
       if (!started) return;
       if (e.code === "Space") {
+        e.preventDefault(); // Prevent scrolling
         setHistory((h) => [...h, performance.now()]);
         // 触发下一次
         if (boxRef.current) {
@@ -71,11 +72,13 @@ export default function SaccadesPage() {
   return (
     <section>
       <h1>眼跳练习</h1>
-      <p>
+      <p style={{ color: "var(--text-secondary)", marginBottom: 24 }}>
         按下“开始”后，按空格键，目标将随机跳转位置。尽量快速将目光跳转到新位置并按下空格。
       </p>
-      <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+      <div style={{ display: "flex", gap: 12, marginBottom: 24 }}>
         <button
+          className="btn btn-primary"
+          disabled={started}
           onClick={() => {
             setStarted(true);
             setHistory([performance.now()]);
@@ -88,6 +91,8 @@ export default function SaccadesPage() {
           开始
         </button>
         <button
+          className="btn btn-secondary"
+          disabled={!started}
           onClick={() => {
             const avg = averageRt(history);
             logSaccades(trials, avg);
@@ -102,11 +107,14 @@ export default function SaccadesPage() {
       </div>
       <div
         ref={boxRef}
+        className="card"
         style={{
-          border: "1px solid #ddd",
-          height: 360,
+          height: 400,
           position: "relative",
-          borderRadius: 8,
+          padding: 0, // Reset padding for absolute positioning area
+          overflow: "hidden",
+          background: "var(--background-color)",
+          boxShadow: "inset 0 2px 4px rgba(0,0,0,0.05)"
         }}
       >
         {pos && (
@@ -118,13 +126,14 @@ export default function SaccadesPage() {
               width: 20,
               height: 20,
               borderRadius: "50%",
-              background: "#1976d2",
+              background: "var(--primary-color)",
+              boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
             }}
           />
         )}
       </div>
-      <p style={{ marginTop: 8, color: "#666" }}>
-        提示：若有集合不足或阅读相关症状，建议完善验光并考虑在专业指导下进行系统的集合/辐辏训练。
+      <p style={{ marginTop: 24, fontSize: "0.9rem", color: "var(--text-secondary)", background: "var(--background-color)", padding: 12, borderRadius: 6 }}>
+        <strong>提示：</strong>若有集合不足或阅读相关症状，建议完善验光并考虑在专业指导下进行系统的集合/辐辏训练。
       </p>
     </section>
   );

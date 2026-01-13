@@ -106,14 +106,14 @@ function TrainingView() {
         <strong>训练指南：</strong> 请保持头部不动，双眼紧盯红点。当红点变大（靠近）时，尽力保持其清晰与单一；当红点变小（远离）时，放松眼睛。配合呼吸节奏。
       </p>
       
-      <div style={{ marginBottom: 12, display: "flex", gap: 12, alignItems: "center" }}>
-        <label>
+      <div style={{ marginBottom: 24, display: "flex", gap: 12, alignItems: "center" }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
           速度等级: 
           <select 
             value={speedLevel} 
             onChange={(e) => setSpeedLevel(Number(e.target.value))}
             disabled={running}
-            style={{ marginLeft: 8 }}
+            style={{ marginLeft: 0 }}
           >
             <option value={1}>慢速 (5s/周期)</option>
             <option value={2}>中速 (2.5s/周期)</option>
@@ -122,11 +122,11 @@ function TrainingView() {
         </label>
         
         {!running ? (
-          <button onClick={() => { setRunning(true); startTs.current = null; }}>
+          <button className="btn btn-primary" onClick={() => { setRunning(true); startTs.current = null; }}>
             开始训练
           </button>
         ) : (
-          <button onClick={() => {
+          <button className="btn btn-secondary" onClick={() => {
             setRunning(false);
             logConvergence(60, 3, { speedLevel }); // Default 60s for demo, ideally track real duration
             alert("训练结束，已记录！");
@@ -138,7 +138,7 @@ function TrainingView() {
 
       <div
         style={{
-          border: "1px solid #ddd",
+          border: "1px solid var(--border-color)",
           height: 400,
           position: "relative",
           borderRadius: 8,
@@ -147,6 +147,7 @@ function TrainingView() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          boxShadow: "inset 0 2px 4px rgba(0,0,0,0.05)"
         }}
       >
         {/* Reference line */}
@@ -260,13 +261,13 @@ function AssessmentView() {
         </label>
       </div>
 
-      <button onClick={handleSave} style={{ padding: "8px 16px", background: "#0070f3", color: "white", border: "none", borderRadius: 4 }}>
+      <button className="btn btn-primary" onClick={handleSave}>
         保存记录
       </button>
 
-      <div style={{ marginTop: 20, fontSize: 12, color: "#666" }}>
-        <p>参考标准：</p>
-        <ul>
+      <div style={{ marginTop: 24, fontSize: "0.9rem", color: "var(--text-secondary)", background: "var(--background-color)", padding: 16, borderRadius: 8 }}>
+        <p style={{ margin: "0 0 8px 0", fontWeight: 500 }}>参考标准：</p>
+        <ul style={{ margin: 0, paddingLeft: 20 }}>
           <li>正常值：破裂点 &lt; 6cm，恢复点 &lt; 10cm。</li>
           <li>若破裂点 &gt; 10cm，可能存在集合不足 (CI) 风险。</li>
         </ul>
