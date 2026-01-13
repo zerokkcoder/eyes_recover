@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
+import { useTextToSpeech } from "@/hooks/useTextToSpeech";
 
 interface SaccadesGameProps {
   onComplete: (result: { score: number; data: any }) => void;
@@ -13,6 +14,7 @@ function randomPos(width: number, height: number) {
 }
 
 export function SaccadesGame({ onComplete }: SaccadesGameProps) {
+  const { speak, toggle, enabled } = useTextToSpeech();
   const boxRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [started, setStarted] = useState(false);
@@ -34,6 +36,7 @@ export function SaccadesGame({ onComplete }: SaccadesGameProps) {
         
         if (count + 1 >= TARGET_COUNT) {
           // Finish
+          speak("训练完成");
           const avg = newHistory.reduce((a, b) => a + b, 0) / newHistory.length;
           onComplete({
             score: Math.max(0, 100 - (avg - 300) / 10), // Simple score calc
@@ -52,9 +55,10 @@ export function SaccadesGame({ onComplete }: SaccadesGameProps) {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [started, count, startTime, history, onComplete]);
+  }, [started, count, startTime, history, onComplete, speak]);
 
   const startGame = () => {
+    speak("开始训练，看到红点请按空格");
     setStarted(true);
     setCount(0);
     setHistory([]);
@@ -65,7 +69,15 @@ export function SaccadesGame({ onComplete }: SaccadesGameProps) {
   };
 
   return (
-    <div className="card" style={{ textAlign: "center", padding: 24 }}>
+    <div className="card" style={{ textAlign: "center", padding: 24, position: "relative" }}>
+      <button 
+        className="btn" 
+        style={{ position: "absolute", top: 16, right: 16, padding: 8, background: "transparent", border: "none", fontSize: "1.2rem" }}
+        onClick={toggle}
+        title={enabled ? "关闭语音" : "开启语音"}
+      >
+        {enabled ? "🔊" : "🔇"}
+      </button>
       <h2 style={{ color: "var(--primary-color)" }}>第一关：极速眼跳</h2>
       <p style={{ color: "var(--text-secondary)", marginBottom: 24 }}>
         目标：快速捕捉出现的红点。<br/>

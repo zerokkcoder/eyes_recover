@@ -1,11 +1,13 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
+import { useTextToSpeech } from "@/hooks/useTextToSpeech";
 
 interface ConvergenceGameProps {
   onComplete: (result: { score: number; data: any }) => void;
 }
 
 export function ConvergenceGame({ onComplete }: ConvergenceGameProps) {
+  const { speak, toggle, enabled } = useTextToSpeech();
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const startTs = useRef<number | null>(null);
@@ -19,6 +21,7 @@ export function ConvergenceGame({ onComplete }: ConvergenceGameProps) {
       const t = ts - startTs.current;
       
       if (t > DURATION * 1000) {
+        speak("训练完成");
         setRunning(false);
         onComplete({ score: 100, data: { duration: DURATION } });
         return;
@@ -33,7 +36,7 @@ export function ConvergenceGame({ onComplete }: ConvergenceGameProps) {
       raf = requestAnimationFrame(step);
     }
     return () => cancelAnimationFrame(raf);
-  }, [running, onComplete]);
+  }, [running, onComplete, speak]);
 
   const sinP = (Math.sin(progress * Math.PI * 2) + 1) / 2;
   const sizeBase = 20;
@@ -42,7 +45,15 @@ export function ConvergenceGame({ onComplete }: ConvergenceGameProps) {
   const translateY = (1 - sinP) * -100 + sinP * 50;
 
   return (
-    <div className="card" style={{ textAlign: "center", padding: 24 }}>
+    <div className="card" style={{ textAlign: "center", padding: 24, position: "relative" }}>
+      <button 
+        className="btn" 
+        style={{ position: "absolute", top: 16, right: 16, padding: 8, background: "transparent", border: "none", fontSize: "1.2rem" }}
+        onClick={toggle}
+        title={enabled ? "关闭语音" : "开启语音"}
+      >
+        {enabled ? "🔊" : "🔇"}
+      </button>
       <h2 style={{ color: "var(--primary-color)" }}>第三关：集合追踪</h2>
       <p style={{ color: "var(--text-secondary)", marginBottom: 24 }}>
         目标：强化双眼内聚能力。<br/>
@@ -50,7 +61,11 @@ export function ConvergenceGame({ onComplete }: ConvergenceGameProps) {
       </p>
 
       {!running ? (
-        <button className="btn btn-primary" onClick={() => { setRunning(true); startTs.current = null; }}>
+        <button className="btn btn-primary" onClick={() => { 
+          speak("开始训练，请紧盯小球");
+          setRunning(true); 
+          startTs.current = null; 
+        }}>
           开始训练 ({DURATION}秒)
         </button>
       ) : (

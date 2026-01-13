@@ -1,16 +1,33 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
+import { useTextToSpeech } from "@/hooks/useTextToSpeech";
 
 interface NearFarGameProps {
   onComplete: (result: { score: number; data: any }) => void;
 }
 
 export function NearFarGame({ onComplete }: NearFarGameProps) {
+  const { speak, toggle, enabled } = useTextToSpeech();
   const [phase, setPhase] = useState<"idle" | "near" | "far">("idle");
   const [timeLeft, setTimeLeft] = useState(0);
   const [round, setRound] = useState(0);
   const TOTAL_ROUNDS = 5;
   const PHASE_TIME = 5; // 5 seconds each
+  
+  // Audio guidance effect
+  useEffect(() => {
+    if (phase === "near") {
+      if (round === 0) {
+        speak("开始训练。请盯着屏幕上的字");
+      } else {
+        speak("请盯着屏幕");
+      }
+    } else if (phase === "far") {
+      speak("请看向远方");
+    } else if (phase === "idle" && round > 0) {
+      speak("训练完成");
+    }
+  }, [phase, round, speak]);
 
   useEffect(() => {
     if (phase === "idle") return;
@@ -44,7 +61,15 @@ export function NearFarGame({ onComplete }: NearFarGameProps) {
   };
 
   return (
-    <div className="card" style={{ textAlign: "center", padding: 24 }}>
+    <div className="card" style={{ textAlign: "center", padding: 24, position: "relative" }}>
+      <button 
+        className="btn" 
+        style={{ position: "absolute", top: 16, right: 16, padding: 8, background: "transparent", border: "none", fontSize: "1.2rem" }}
+        onClick={toggle}
+        title={enabled ? "关闭语音" : "开启语音"}
+      >
+        {enabled ? "🔊" : "🔇"}
+      </button>
       <h2 style={{ color: "var(--primary-color)" }}>第二关：远近切换</h2>
       <p style={{ color: "var(--text-secondary)", marginBottom: 24 }}>
         目标：提升晶状体调节灵敏度。<br/>
