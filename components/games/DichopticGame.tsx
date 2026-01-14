@@ -38,8 +38,27 @@ export function DichopticGame({ onComplete }: DichopticGameProps) {
   const PADDLE_HEIGHT = 15;
   const BALL_RADIUS = 15;
   const SPAWN_RATE = 1000; // ms
-
-  // Game Loop
+  
+  /**
+   * 结束游戏并上报结果
+   */
+  const finishGame = useCallback(() => {
+    setIsPlaying(false);
+    speak("训练结束");
+    if (requestRef.current) cancelAnimationFrame(requestRef.current);
+    
+    onComplete({
+      score: scoreRef.current,
+      data: {
+        score: scoreRef.current,
+        duration: 60
+      }
+    });
+  }, [onComplete, speak]);
+  
+  /**
+   * 主动画循环：更新状态、生成/绘制小球、结算
+   */
   const animate = useCallback((time: number) => {
     if (!startTimeRef.current) startTimeRef.current = time;
     const elapsed = time - startTimeRef.current;
@@ -120,21 +139,7 @@ export function DichopticGame({ onComplete }: DichopticGameProps) {
     ctx.fillRect(paddleXRef.current, paddleY, PADDLE_WIDTH, PADDLE_HEIGHT);
 
     requestRef.current = requestAnimationFrame(animate);
-  }, [speak]);
-
-  const finishGame = () => {
-    setIsPlaying(false);
-    speak("训练结束");
-    if (requestRef.current) cancelAnimationFrame(requestRef.current);
-    
-    onComplete({
-      score: scoreRef.current,
-      data: {
-        score: scoreRef.current,
-        duration: 60
-      }
-    });
-  };
+  }, [speak, finishGame]);
 
   const startGame = () => {
     speak("开始二眼分视训练。请戴上红蓝眼镜，移动挡板接住下落的小球。");

@@ -11,6 +11,7 @@ const TYPE_MAP: Record<string, string> = {
   "pl": "感知学习",
   "perception": "弱视感知训练",
   "dichoptic": "二眼分视训练",
+  "vision-test": "视力测试",
 };
 
 function getTypeName(type: string) {

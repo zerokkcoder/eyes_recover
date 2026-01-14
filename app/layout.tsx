@@ -22,6 +22,7 @@ export default function RootLayout({
             <nav className="nav-menu">
               <a href="/training" className="nav-link">每日挑战</a>
               <a href="/exercises" className="nav-link">练习库</a>
+              <a href="/tests/vision" className="nav-link">视力测试</a>
               <a href="/records" className="nav-link">档案</a>
             </nav>
           </div>

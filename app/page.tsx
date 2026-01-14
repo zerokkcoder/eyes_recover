@@ -28,6 +28,11 @@ export default function HomePage() {
           <p style={{ flex: 1 }}>查看每日训练完成情况与能力评估数据。</p>
           <a href="/records" className="btn btn-secondary">查看记录</a>
         </div>
+        <div className="card" style={{ display: "flex", flexDirection: "column" }}>
+          <h2>🧪 视力测试</h2>
+          <p style={{ flex: 1 }}>使用标准E字方向辨别与屏幕校准，获得 logMAR 与近似 Snellen。</p>
+          <a href="/tests/vision" className="btn btn-secondary">开始测试</a>
+        </div>
       </div>
 
       <div style={{ marginTop: 48, background: "#E6FFFA", padding: 24, borderRadius: 12, border: "1px solid #B2F5EA" }}>
