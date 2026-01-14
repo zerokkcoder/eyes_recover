@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { saveRecord } from "@/lib/storage";
+import { useLanguage } from "@/components/LanguageProvider";
 
 /**
  * 生成随机位置坐标（相对容器）
@@ -15,28 +16,34 @@ function randomPos(width: number, height: number) {
   return { x, y };
 }
 
-/**
- * 记录眼跳练习完成情况
- * @param trials 次数
- * @param avgRt 平均反应时（毫秒）
- */
-function logSaccades(trials: number, avgRt: number) {
-  saveRecord({
-    id: `saccades-${Date.now()}`,
-    type: "saccades",
-    durationSec: Math.round((trials * avgRt) / 1000),
-    rpe: 3,
-    note: `眼跳练习：${trials} 次，平均反应时 ${Math.round(avgRt)}ms`,
-    date: new Date().toISOString(),
-  });
-}
+  /**
+   * 记录眼跳练习完成情况
+   * @param trials 次数
+   * @param avgRt 平均反应时（毫秒）
+   */
+  // function logSaccades moved inside component to access dict
 
 export default function SaccadesPage() {
+  const { dict } = useLanguage();
+  const t = dict.exercisePages.saccades;
+  const common = dict.common;
   const boxRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [started, setStarted] = useState(false);
   const [history, setHistory] = useState<number[]>([]);
   const [trials, setTrials] = useState(0);
+
+  function logSaccades(trials: number, avgRt: number) {
+    saveRecord({
+      id: `saccades-${Date.now()}`,
+      type: "saccades",
+      durationSec: trials * (avgRt / 1000), // rough estimate
+      rpe: 3,
+      note: t.note.replace("{n}", trials.toString()).replace("{ms}", Math.round(avgRt).toString()),
+      date: new Date().toISOString(),
+      data: { trials, avgRt },
+    });
+  }
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -71,9 +78,9 @@ export default function SaccadesPage() {
 
   return (
     <section>
-      <h1>眼跳练习</h1>
+      <h1>{t.title}</h1>
       <p style={{ color: "var(--text-secondary)", marginBottom: 24 }}>
-        按下“开始”后，按空格键，目标将随机跳转位置。尽量快速将目光跳转到新位置并按下空格。
+        {t.desc}
       </p>
       <div style={{ display: "flex", gap: 12, marginBottom: 24 }}>
         <button
@@ -88,7 +95,7 @@ export default function SaccadesPage() {
             }
           }}
         >
-          开始
+          {common.actions.start}
         </button>
         <button
           className="btn btn-secondary"
@@ -102,7 +109,7 @@ export default function SaccadesPage() {
             setHistory([]);
           }}
         >
-          结束并记录
+          {common.actions.complete}
         </button>
       </div>
       <div
@@ -133,7 +140,7 @@ export default function SaccadesPage() {
         )}
       </div>
       <p style={{ marginTop: 24, fontSize: "0.9rem", color: "var(--text-secondary)", background: "var(--background-color)", padding: 12, borderRadius: 6 }}>
-        <strong>提示：</strong>若有集合不足或阅读相关症状，建议完善验光并考虑在专业指导下进行系统的集合/辐辏训练。
+        <strong>{dict.home.warning.title}</strong>: {dict.exercisePages.nearFar.warning}
       </p>
     </section>
   );

@@ -3,9 +3,12 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { VisionTest } from "@/components/tests/VisionTest";
 import { saveRecord } from "@/lib/storage";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function VisionTestPage() {
   const router = useRouter();
+  const { dict } = useLanguage();
+  const t = dict.games.visionTest;
 
   const handleComplete = (result: { score: number; data: any }) => {
     const now = Date.now();
@@ -19,16 +22,16 @@ export default function VisionTestPage() {
       type: "vision-test",
       durationSec: (result.data?.trialsLeft ?? 0) * 3 + (result.data?.trialsRight ?? 0) * 3 || 180,
       rpe: 2,
-      note: `视力测试完成（左眼 logMAR: ${left?.logMAR?.toFixed?.(2) ?? "--"}，右眼 logMAR: ${right?.logMAR?.toFixed?.(2) ?? "--"}）`,
+      note: `${t.title} ${dict.common.actions.complete} (${t.result.leftEye} logMAR: ${left?.logMAR?.toFixed?.(2) ?? "--"}, ${t.result.rightEye} logMAR: ${right?.logMAR?.toFixed?.(2) ?? "--"})`,
       date: new Date(now).toISOString(),
       data: result.data,
       sessionId: `session-${now}`
     });
     alert(
-      `测试完成！\n` +
-      `左眼: logMAR ${left?.logMAR?.toFixed?.(2) ?? "--"}, Snellen 6/${left?.snellen6m ?? "--"}\n` +
-      `右眼: logMAR ${right?.logMAR?.toFixed?.(2) ?? "--"}, Snellen 6/${right?.snellen6m ?? "--"}\n` +
-      (overallLogMAR != null ? `平均: logMAR ${overallLogMAR.toFixed(2)}, Snellen 6/${overallSnellen?.toFixed?.(1)}` : "")
+      `${t.result.testComplete}\n` +
+      `${t.result.leftEye}: logMAR ${left?.logMAR?.toFixed?.(2) ?? "--"}, Snellen 6/${left?.snellen6m ?? "--"}\n` +
+      `${t.result.rightEye}: logMAR ${right?.logMAR?.toFixed?.(2) ?? "--"}, Snellen 6/${right?.snellen6m ?? "--"}\n` +
+      (overallLogMAR != null ? `${t.result.average}: logMAR ${overallLogMAR.toFixed(2)}, Snellen 6/${overallSnellen?.toFixed?.(1)}` : "")
     );
     router.push("/records");
   };

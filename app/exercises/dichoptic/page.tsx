@@ -3,9 +3,12 @@ import React from "react";
 import { DichopticGame } from "@/components/games/DichopticGame";
 import { saveRecord } from "@/lib/storage";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function DichopticPage() {
   const router = useRouter();
+  const { dict } = useLanguage();
+  const t = dict.exercisePages.dichoptic;
 
   const handleComplete = (result: { score: number; data: any }) => {
     saveRecord({
@@ -13,13 +16,13 @@ export default function DichopticPage() {
       type: "dichoptic",
       durationSec: 60,
       rpe: 5,
-      note: `分视训练完成。得分: ${result.score}`,
+      note: t.note.replace("{score}", result.score.toString()),
       date: new Date().toISOString(),
       data: result.data,
       sessionId: `session-${Date.now()}`
     });
     
-    alert(`训练完成！\n得分: ${result.score}`);
+    alert(t.alert.replace("{score}", result.score.toString()));
     router.push("/records");
   };
 

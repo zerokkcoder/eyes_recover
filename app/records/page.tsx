@@ -2,23 +2,10 @@
 import React, { useEffect, useState } from "react";
 import { loadRecords, exportRecords, importRecords } from "@/lib/storage";
 import { RecordItem } from "@/lib/types";
-
-const TYPE_MAP: Record<string, string> = {
-  "saccades": "极速眼跳",
-  "near-far": "远近切换",
-  "convergence": "集合追踪",
-  "session-summary": "每日全套训练",
-  "pl": "感知学习",
-  "perception": "弱视感知训练",
-  "dichoptic": "二眼分视训练",
-  "vision-test": "视力测试",
-};
-
-function getTypeName(type: string) {
-  return TYPE_MAP[type] || type;
-}
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function RecordsPage() {
+  const { dict } = useLanguage();
   const [records, setRecords] = useState<RecordItem[]>([]);
   
   useEffect(() => {
@@ -56,8 +43,8 @@ export default function RecordsPage() {
     <section>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 32 }}>
         <div>
-          <h1>训练档案</h1>
-          <p style={{ color: "var(--text-secondary)", marginBottom: 0 }}>您的视力恢复之旅</p>
+          <h1>{dict.records.title}</h1>
+          <p style={{ color: "var(--text-secondary)", marginBottom: 0 }}>{dict.records.subtitle}</p>
         </div>
         <div style={{ display: "flex", gap: 12 }}>
           <button
@@ -72,10 +59,10 @@ export default function RecordsPage() {
               URL.revokeObjectURL(url);
             }}
           >
-            导出数据
+            {dict.records.export}
           </button>
           <label className="btn btn-secondary" style={{ cursor: "pointer" }}>
-            导入数据
+            {dict.records.import}
             <input
               type="file"
               accept="application/json"
@@ -96,21 +83,21 @@ export default function RecordsPage() {
       <div className="grid-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", marginBottom: 32 }}>
         <div className="card" style={{ textAlign: "center", padding: 24 }}>
           <div style={{ fontSize: "2.5rem", fontWeight: "bold", color: "var(--primary-color)" }}>{totalSessions}</div>
-          <div style={{ color: "var(--text-secondary)" }}>完成训练 (次)</div>
+          <div style={{ color: "var(--text-secondary)" }}>{dict.records.stats.sessions}</div>
         </div>
         <div className="card" style={{ textAlign: "center", padding: 24 }}>
           <div style={{ fontSize: "2.5rem", fontWeight: "bold", color: "var(--primary-color)" }}>{totalMinutes}</div>
-          <div style={{ color: "var(--text-secondary)" }}>累计时长 (分钟)</div>
+          <div style={{ color: "var(--text-secondary)" }}>{dict.records.stats.time}</div>
         </div>
         <div className="card" style={{ textAlign: "center", padding: 24 }}>
           <div style={{ fontSize: "2.5rem", fontWeight: "bold", color: "var(--primary-color)" }}>{streak}</div>
-          <div style={{ color: "var(--text-secondary)" }}>连续打卡 (天)</div>
+          <div style={{ color: "var(--text-secondary)" }}>{dict.records.stats.streak}</div>
         </div>
       </div>
 
       <div className="grid-2">
         <div className="card" style={{ gridColumn: "span 2" }}>
-          <h2>📜 详细记录</h2>
+          <h2>{dict.records.details}</h2>
           <div style={{ maxHeight: 600, overflowY: "auto" }}>
             {records.length > 0 ? (
               <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
@@ -131,14 +118,15 @@ export default function RecordsPage() {
                           fontSize: r.type === "session-summary" ? "1.1rem" : "1rem",
                           color: r.type === "session-summary" ? "var(--primary-color)" : "var(--text-main)" 
                         }}>
-                          {getTypeName(r.type)}
+                          {(dict.records.types as any)[r.type] || r.type}
                         </strong>
                         {r.sessionId && <span style={{ fontSize: "0.8rem", background: "#eee", padding: "2px 6px", borderRadius: 4 }}>Session Part</span>}
                       </div>
                       <div style={{ fontSize: "0.9rem", color: "var(--text-secondary)", marginTop: 4 }}>
-                        {new Date(r.date).toLocaleString()} | 时长: {Math.round(r.durationSec)} 秒
+                        {new Date(r.date).toLocaleString()} | {dict.records.duration.replace("{sec}", Math.round(r.durationSec).toString())}
                         {r.note && <span style={{ marginLeft: 8 }}>- {r.note}</span>}
                       </div>
+
                       {/* Show extra data if available */}
                       {r.data && (
                         <div style={{ fontSize: "0.85rem", color: "#666", marginTop: 4 }}>
@@ -154,8 +142,8 @@ export default function RecordsPage() {
               </ul>
             ) : (
               <div style={{ textAlign: "center", padding: 40, color: "var(--text-secondary)" }}>
-                <p>暂无训练记录，快去开始第一次训练吧！</p>
-                <a href="/training" className="btn btn-primary">开始训练</a>
+                <p>{dict.records.empty.desc}</p>
+                <a href="/training" className="btn btn-primary">{dict.records.empty.btn}</a>
               </div>
             )}
           </div>

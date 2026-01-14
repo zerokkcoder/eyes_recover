@@ -1,31 +1,16 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { saveRecord } from "@/lib/storage";
-
-/**
- * 记录集合训练完成情况
- * @param durationSec 训练时长（秒）
- * @param rpe 主观强度评分 1-5
- * @param extraData 额外数据
- */
-function logConvergence(durationSec: number, rpe: number, extraData?: any) {
-  saveRecord({
-    id: `convergence-${Date.now()}`,
-    type: "convergence",
-    durationSec,
-    rpe,
-    note: extraData?.type === "assessment" ? "集合近点评估 (NPC)" : "集合训练（屏幕模拟）",
-    date: new Date().toISOString(),
-    data: extraData,
-  });
-}
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function ConvergencePage() {
+  const { dict } = useLanguage();
+  const t = dict.exercisePages.convergence;
   const [activeTab, setActiveTab] = useState<"training" | "assessment">("training");
 
   return (
     <section>
-      <h1>集合/调节训练 (CI Management)</h1>
+      <h1>{t.title}</h1>
       <div style={{ display: "flex", gap: 16, marginBottom: 16, borderBottom: "1px solid #ddd" }}>
         <button
           onClick={() => setActiveTab("training")}
@@ -38,7 +23,7 @@ export default function ConvergencePage() {
             cursor: "pointer",
           }}
         >
-          模拟训练
+          {t.tabs.training}
         </button>
         <button
           onClick={() => setActiveTab("assessment")}
@@ -51,7 +36,7 @@ export default function ConvergencePage() {
             cursor: "pointer",
           }}
         >
-          量化评估 (NPC)
+          {t.tabs.assessment}
         </button>
       </div>
 
@@ -61,6 +46,9 @@ export default function ConvergencePage() {
 }
 
 function TrainingView() {
+  const { dict } = useLanguage();
+  const t = dict.exercisePages.convergence;
+  const common = dict.common;
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [speedLevel, setSpeedLevel] = useState(1); // 1: Slow, 2: Medium, 3: Fast
@@ -103,35 +91,44 @@ function TrainingView() {
   return (
     <div>
       <p>
-        <strong>训练指南：</strong> 请保持头部不动，双眼紧盯红点。当红点变大（靠近）时，尽力保持其清晰与单一；当红点变小（远离）时，放松眼睛。配合呼吸节奏。
+        <strong>{t.guide}</strong>
       </p>
       
       <div style={{ marginBottom: 24, display: "flex", gap: 12, alignItems: "center" }}>
         <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          速度等级: 
+          {t.speed.label}: 
           <select 
             value={speedLevel} 
             onChange={(e) => setSpeedLevel(Number(e.target.value))}
             disabled={running}
             style={{ marginLeft: 0 }}
           >
-            <option value={1}>慢速 (5s/周期)</option>
-            <option value={2}>中速 (2.5s/周期)</option>
-            <option value={3}>快速 (1.6s/周期)</option>
+            <option value={1}>{t.speed.slow}</option>
+            <option value={2}>{t.speed.medium}</option>
+            <option value={3}>{t.speed.fast}</option>
           </select>
         </label>
         
         {!running ? (
           <button className="btn btn-primary" onClick={() => { setRunning(true); startTs.current = null; }}>
-            开始训练
+            {t.actions.start}
           </button>
         ) : (
           <button className="btn btn-secondary" onClick={() => {
             setRunning(false);
-            logConvergence(60, 3, { speedLevel }); // Default 60s for demo, ideally track real duration
-            alert("训练结束，已记录！");
+            // logConvergence(60, 3, { speedLevel }); // Default 60s for demo, ideally track real duration
+             saveRecord({
+                id: `convergence-${Date.now()}`,
+                type: "convergence",
+                durationSec: 60,
+                rpe: 3,
+                note: t.note.training,
+                date: new Date().toISOString(),
+                data: { speedLevel },
+              });
+            alert(common.actions.complete + "!");
           }}>
-            结束并记录
+            {t.actions.finish}
           </button>
         )}
       </div>
@@ -185,38 +182,49 @@ function TrainingView() {
         </div>
       </div>
       <p style={{ fontSize: 12, color: "#666", marginTop: 8 }}>
-        * 屏幕模拟仅提供视觉引导，建议结合实物（如笔尖）进行训练效果更佳。
+        {t.disclaimer}
       </p>
     </div>
   );
 }
 
 function AssessmentView() {
+  const { dict } = useLanguage();
+  const t = dict.exercisePages.convergence;
+  const common = dict.common;
   const [breakPoint, setBreakPoint] = useState<string>("");
   const [recoveryPoint, setRecoveryPoint] = useState<string>("");
   const [saved, setSaved] = useState(false);
 
   const handleSave = () => {
     if (!breakPoint || !recoveryPoint) {
-      alert("请输入完整的数值");
+      alert(t.assessment.error);
       return;
     }
-    logConvergence(0, 0, {
-      type: "assessment",
-      breakPoint: Number(breakPoint),
-      recoveryPoint: Number(recoveryPoint),
-    });
+    saveRecord({
+        id: `convergence-${Date.now()}`,
+        type: "convergence",
+        durationSec: 0,
+        rpe: 0,
+        note: t.note.assessment,
+        date: new Date().toISOString(),
+        data: {
+          type: "assessment",
+          breakPoint: Number(breakPoint),
+          recoveryPoint: Number(recoveryPoint),
+        },
+      });
     setSaved(true);
   };
 
   if (saved) {
     return (
       <div style={{ padding: 20, textAlign: "center" }}>
-        <h3>✅ 评估数据已保存</h3>
-        <p>破裂点: {breakPoint} cm</p>
-        <p>恢复点: {recoveryPoint} cm</p>
+        <h3>✅ {t.assessment.saved}</h3>
+        <p>{t.assessment.breakPoint}: {breakPoint}</p>
+        <p>{t.assessment.recoveryPoint}: {recoveryPoint}</p>
         <button onClick={() => { setSaved(false); setBreakPoint(""); setRecoveryPoint(""); }}>
-          再次评估
+          {t.actions.again}
         </button>
       </div>
     );
@@ -224,52 +232,52 @@ function AssessmentView() {
 
   return (
     <div>
-      <h3>集合近点 (NPC) 测量</h3>
+      <h3>{t.assessment.title}</h3>
       <div style={{ background: "#e3f2fd", padding: 12, borderRadius: 8, marginBottom: 16 }}>
         <p style={{ margin: 0 }}>
-          <strong>操作步骤：</strong><br/>
-          1. 手持一支笔，置于鼻梁前方约 40cm 处。<br/>
-          2. 缓慢将笔移向鼻尖，保持注视笔尖。<br/>
-          3. 当笔尖**变模糊或分裂成两个**时，停止移动，测量笔尖到鼻梁的距离（破裂点）。<br/>
-          4. 将笔缓慢移远，直到笔尖**重新合二为一**，测量此时距离（恢复点）。
+          <strong>{t.assessment.stepTitle}</strong><br/>
+          {t.assessment.step1}<br/>
+          {t.assessment.step2}<br/>
+          {t.assessment.step3}<br/>
+          {t.assessment.step4}
         </p>
       </div>
 
       <div style={{ marginBottom: 16 }}>
         <label style={{ display: "block", marginBottom: 8 }}>
-          破裂点 (Break Point) - cm:
+          {t.assessment.breakPoint}:
           <input
             type="number"
             value={breakPoint}
             onChange={(e) => setBreakPoint(e.target.value)}
             style={{ marginLeft: 8, padding: 4, width: 80 }}
-            placeholder="例如: 5"
+            placeholder={t.assessment.placeholder}
           />
         </label>
       </div>
 
       <div style={{ marginBottom: 16 }}>
         <label style={{ display: "block", marginBottom: 8 }}>
-          恢复点 (Recovery Point) - cm:
+          {t.assessment.recoveryPoint}:
           <input
             type="number"
             value={recoveryPoint}
             onChange={(e) => setRecoveryPoint(e.target.value)}
             style={{ marginLeft: 8, padding: 4, width: 80 }}
-            placeholder="例如: 8"
+            placeholder={t.assessment.placeholder}
           />
         </label>
       </div>
 
       <button className="btn btn-primary" onClick={handleSave}>
-        保存记录
+        {t.actions.save}
       </button>
 
       <div style={{ marginTop: 24, fontSize: "0.9rem", color: "var(--text-secondary)", background: "var(--background-color)", padding: 16, borderRadius: 8 }}>
-        <p style={{ margin: "0 0 8px 0", fontWeight: 500 }}>参考标准：</p>
+        <p style={{ margin: "0 0 8px 0", fontWeight: 500 }}>{t.assessment.standards.title}</p>
         <ul style={{ margin: 0, paddingLeft: 20 }}>
-          <li>正常值：破裂点 &lt; 6cm，恢复点 &lt; 10cm。</li>
-          <li>若破裂点 &gt; 10cm，可能存在集合不足 (CI) 风险。</li>
+          <li>{t.assessment.standards.normal}</li>
+          <li>{t.assessment.standards.risk}</li>
         </ul>
       </div>
     </div>

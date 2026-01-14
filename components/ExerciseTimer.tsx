@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export interface ExerciseTimerProps {
   workSec: number;
@@ -15,6 +16,9 @@ export interface ExerciseTimerProps {
  */
 export function ExerciseTimer(props: ExerciseTimerProps) {
   const { workSec, restSec, rounds, onFinish } = props;
+  const { dict } = useLanguage();
+  const t = dict.common.timer;
+  
   const [phase, setPhase] = useState<"work" | "rest" | "idle">("idle");
   const [sec, setSec] = useState(0);
   const [round, setRound] = useState(0);
@@ -88,13 +92,13 @@ export function ExerciseTimer(props: ExerciseTimerProps) {
   return (
     <div style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16 }}>
       <div style={{ fontSize: 18 }}>
-        阶段：{phase === "idle" ? "未开始" : phase === "work" ? "工作" : "休息"}
+        {t.phase[phase]}
       </div>
       <div style={{ fontSize: 28, fontWeight: 700, marginTop: 4 }}>{sec}s</div>
-      <div style={{ marginTop: 4 }}>轮次：{round}/{rounds}</div>
-      <div style={{ marginTop: 4 }}>总时长：{Math.round(total / 60)} 分钟</div>
+      <div style={{ marginTop: 4 }}>{t.round}：{round}/{rounds}</div>
+      <div style={{ marginTop: 4 }}>{t.total}：{Math.round(total / 60)} {dict.common.unit.min}</div>
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-        <button onClick={start}>开始</button>
+        <button onClick={start}>{dict.common.actions.start}</button>
         <button
           onClick={() => {
             if (timer.current) clearInterval(timer.current);
@@ -103,7 +107,7 @@ export function ExerciseTimer(props: ExerciseTimerProps) {
             setRound(0);
           }}
         >
-          重置
+          {dict.common.actions.stop}
         </button>
       </div>
     </div>

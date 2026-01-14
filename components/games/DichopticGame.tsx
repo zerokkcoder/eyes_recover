@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface DichopticGameProps {
   onComplete: (result: { score: number; data: any }) => void;
@@ -17,6 +18,10 @@ interface Ball {
 
 export function DichopticGame({ onComplete }: DichopticGameProps) {
   const { speak, toggle, enabled } = useTextToSpeech();
+  const { dict } = useLanguage();
+  const t = dict.games.dichoptic;
+  const common = dict.games.common;
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -44,7 +49,7 @@ export function DichopticGame({ onComplete }: DichopticGameProps) {
    */
   const finishGame = useCallback(() => {
     setIsPlaying(false);
-    speak("训练结束");
+    speak(t.tts.finish);
     if (requestRef.current) cancelAnimationFrame(requestRef.current);
     
     onComplete({
@@ -54,7 +59,7 @@ export function DichopticGame({ onComplete }: DichopticGameProps) {
         duration: 60
       }
     });
-  }, [onComplete, speak]);
+  }, [onComplete, speak, t]);
   
   /**
    * 主动画循环：更新状态、生成/绘制小球、结算
@@ -126,7 +131,7 @@ export function DichopticGame({ onComplete }: DichopticGameProps) {
         scoreRef.current += 10;
         setScore(scoreRef.current);
         ballsRef.current.splice(index, 1);
-        speak("叮"); // Short sound effect via TTS or use Audio API? TTS is simple
+        speak(t.tts.catch); // Short sound effect via TTS or use Audio API? TTS is simple
       } else if (ball.y > height) {
         // Missed
         ballsRef.current.splice(index, 1);
@@ -139,10 +144,10 @@ export function DichopticGame({ onComplete }: DichopticGameProps) {
     ctx.fillRect(paddleXRef.current, paddleY, PADDLE_WIDTH, PADDLE_HEIGHT);
 
     requestRef.current = requestAnimationFrame(animate);
-  }, [speak, finishGame]);
+  }, [speak, finishGame, t]);
 
   const startGame = () => {
-    speak("开始二眼分视训练。请戴上红蓝眼镜，移动挡板接住下落的小球。");
+    speak(t.tts.start);
     setIsPlaying(true);
     setScore(0);
     scoreRef.current = 0;
@@ -183,26 +188,26 @@ export function DichopticGame({ onComplete }: DichopticGameProps) {
         className="btn" 
         style={{ position: "absolute", top: 16, right: 16, padding: 8, background: "transparent", border: "none", fontSize: "1.2rem" }}
         onClick={toggle}
-        title={enabled ? "关闭语音" : "开启语音"}
+        title={enabled ? common.mute : common.unmute}
       >
         {enabled ? "🔊" : "🔇"}
       </button>
 
-      <h2 style={{ color: "var(--primary-color)" }}>二眼分视训练：红青接球</h2>
+      <h2 style={{ color: "var(--primary-color)" }}>{t.title}</h2>
       <p style={{ color: "var(--text-secondary)", marginBottom: 24 }}>
-        目标：强化双眼同时视与抗抑制能力。<br/>
-        操作：佩戴<strong>红青眼镜</strong>（左红右青），移动黑色挡板接住所有颜色的小球。
+        {t.goal}<br/>
+        <span dangerouslySetInnerHTML={{ __html: t.instruction }} />
       </p>
 
       {!isPlaying ? (
         <button className="btn btn-primary" onClick={startGame}>
-          开始训练 (60秒)
+          {common.start} (60s)
         </button>
       ) : (
         <div ref={containerRef} onMouseMove={handleMove} onTouchMove={handleMove} style={{ touchAction: "none" }}>
           <div style={{ marginBottom: 16, display: "flex", justifyContent: "space-between", padding: "0 20px" }}>
-             <span>时间: {timeLeft}s</span>
-             <span>得分: {score}</span>
+             <span>{common.time}: {timeLeft}s</span>
+             <span>{common.score}: {score}</span>
           </div>
 
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 24 }}>
@@ -218,7 +223,7 @@ export function DichopticGame({ onComplete }: DichopticGameProps) {
               }}
             />
           </div>
-          <p style={{ fontSize: "0.9rem", color: "#666" }}>在画布区域滑动手指或鼠标移动挡板</p>
+          <p style={{ fontSize: "0.9rem", color: "#666" }}>{t.hint}</p>
         </div>
       )}
     </div>

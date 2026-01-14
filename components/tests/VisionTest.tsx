@@ -1,6 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
+import { useLanguage } from "@/components/LanguageProvider";
 
 type Orientation = "up" | "down" | "left" | "right";
 
@@ -46,6 +47,10 @@ function acuityFromOptotype(sizeMM: number, viewingMM: number) {
 
 export function VisionTest({ onComplete }: VisionTestProps) {
   const { speak, toggle, enabled } = useTextToSpeech();
+  const { dict } = useLanguage();
+  const t = dict.games.visionTest;
+  const common = dict.games.common;
+  
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [step, setStep] = useState<"intro" | "calibrate" | "practice" | "test" | "result">("intro");
   const [ppi, setPpi] = useState<number | null>(null);
@@ -67,6 +72,11 @@ export function VisionTest({ onComplete }: VisionTestProps) {
   const [rightResult, setRightResult] = useState<any | null>(null);
   const MAX_TRIALS = 25;
   const STEP_LOG = 0.1; // 3-down 1-up 单步 0.1 logMAR
+
+  // Helper to get localized eye name
+  const getEyeName = useCallback((e: "left" | "right") => {
+    return e === "left" ? t.result.leftEye : t.result.rightEye;
+  }, [t]);
 
   // 从 logMAR 计算 E 字高度（mm）
   const mmFromLogMAR = useCallback((logmar: number) => {
@@ -102,18 +112,19 @@ export function VisionTest({ onComplete }: VisionTestProps) {
 
   // 引导语音
   useEffect(() => {
+    const eyeName = getEyeName(eye);
     if (step === "intro") {
-      speak("欢迎进入视力测试。请与屏幕保持一臂距离左右，先完成屏幕校准。");
+      speak(t.intro.tts);
     } else if (step === "calibrate") {
-      speak("请拿出一张标准银行卡，调整屏幕上的校准条宽度，与银行卡等宽。");
+      speak(t.calibration.tts);
     } else if (step === "practice") {
-      speak(`先进行${eye === "left" ? "左眼" : "右眼"}练习。请遮住另一只眼。看到字母E，请用方向键或按钮选择开口方向。`);
+      speak(t.process.ttsPractice.replace("{eye}", eyeName));
     } else if (step === "test") {
-      speak(`开始${eye === "left" ? "左眼" : "右眼"}正式测试，请保持一臂距离，专注中央的字母E。`);
+      speak(t.process.ttsTest.replace("{eye}", eyeName));
     } else if (step === "result") {
-      speak(`${eye === "left" ? "当前眼" : "测试"}完成。页面显示结果。`);
+      speak(t.process.ttsFinish.replace("{eye}", eyeName));
     }
-  }, [step, speak]);
+  }, [step, speak, eye, t, getEyeName]);
 
   // 校准：根据用户拖动的像素宽度与已知 85.6mm，得到 px/mm
   const confirmCalibration = useCallback(() => {
@@ -183,13 +194,13 @@ export function VisionTest({ onComplete }: VisionTestProps) {
           setStreak(0);
           setCurrentLogMAR(BASE_LOGMAR);
           setOrientation(randomOrientation());
-          speak("练习结束，进入正式测试。");
+          speak(t.process.ttsPracticeEnd);
         }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [respond, speak, step, trial, randomOrientation]);
+  }, [respond, speak, step, trial, randomOrientation, t]);
 
   // 基于当前历史计算阈值（logMAR 平均）与派生指标
   const computeResult = useCallback((hist: { sizeMM: number; logMAR: number; correct: boolean }[]) => {
@@ -239,28 +250,28 @@ export function VisionTest({ onComplete }: VisionTestProps) {
         className="btn"
         style={{ position: "absolute", top: 16, right: 16, padding: 8, background: "transparent", border: "none", fontSize: "1.2rem" }}
         onClick={toggle}
-        title={enabled ? "关闭语音" : "开启语音"}
+        title={enabled ? common.mute : common.unmute}
       >
         {enabled ? "🔊" : "🔇"}
       </button>
 
       {step === "intro" && (
         <div style={{ textAlign: "center" }}>
-          <h2>视力测试 - 引导</h2>
+          <h2>{t.intro.title}</h2>
           <p style={{ color: "var(--text-secondary)" }}>
-            - 与屏幕保持约一臂的距离（约 60 厘米）。<br />
-            - 保持环境光线均匀且不过暗。<br />
-            - 可单眼测试（遮住另一眼）或双眼测试。
+            {t.intro.desc1}<br />
+            {t.intro.desc2}<br />
+            {t.intro.desc3}
           </p>
-          <button className="btn btn-primary" onClick={() => setStep("calibrate")}>开始校准</button>
+          <button className="btn btn-primary" onClick={() => setStep("calibrate")}>{t.intro.btn}</button>
         </div>
       )}
 
       {step === "calibrate" && (
         <div>
-          <h2>屏幕校准</h2>
+          <h2>{t.calibration.title}</h2>
           <p style={{ color: "var(--text-secondary)" }}>
-            请拿出一张标准银行卡，拖动下方滑块，使下方绿色条的宽度与银行卡的宽度完全一致（85.6 毫米）。
+            {t.calibration.desc}
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <input type="range" min={100} max={800} value={guidePx} onChange={(e) => setGuidePx(parseInt(e.target.value, 10))} style={{ flex: 1 }} />
@@ -270,39 +281,39 @@ export function VisionTest({ onComplete }: VisionTestProps) {
             <div style={{ width: guidePx, height: 24, background: "#34d399", borderRadius: 6 }} />
           </div>
           <div style={{ marginTop: 24, display: "flex", gap: 12 }}>
-            <button className="btn btn-secondary" onClick={() => setStep("intro")}>上一步</button>
-            <button className="btn btn-primary" onClick={confirmCalibration}>完成校准</button>
+            <button className="btn btn-secondary" onClick={() => setStep("intro")}>{t.calibration.back}</button>
+            <button className="btn btn-primary" onClick={confirmCalibration}>{t.calibration.confirm}</button>
           </div>
         </div>
       )}
 
       {(step === "practice" || step === "test") && (
         <div>
-          <h2>{step === "practice" ? `练习阶段（${eye === "left" ? "左眼" : "右眼"}）` : `正式测试（${eye === "left" ? "左眼" : "右眼"}）`}</h2>
+          <h2>{step === "practice" ? t.process.practiceTitle.replace("{eye}", getEyeName(eye)) : t.process.testTitle.replace("{eye}", getEyeName(eye))}</h2>
           <p style={{ color: "var(--text-secondary)" }}>
-            观察中央字母 E 的开口方向，选择对应方向。可用键盘方向键或下方按钮。<br />
-            当前大小：{sizeMM.toFixed(2)} mm（{pxPerMM ? Math.round(sizePx) : "--"} px），估计行：6/{(6 * Math.pow(10, currentLogMAR)).toFixed(1)}
+            {t.process.desc}<br />
+            {/* 当前大小：{sizeMM.toFixed(2)} mm（{pxPerMM ? Math.round(sizePx) : "--"} px），估计行：6/{(6 * Math.pow(10, currentLogMAR)).toFixed(1)} */}
           </p>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
             <canvas ref={canvasRef} width={350} height={350} style={{ border: "1px solid var(--border-color)", background: "#fff", maxWidth: "100%" }} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
-            <button className="btn btn-secondary" onClick={() => respond("up")}>上</button>
-            <button className="btn btn-secondary" onClick={() => respond("down")}>下</button>
-            <button className="btn btn-secondary" onClick={() => respond("left")}>左</button>
-            <button className="btn btn-secondary" onClick={() => respond("right")}>右</button>
+            <button className="btn btn-secondary" onClick={() => respond("up")}>{t.process.up}</button>
+            <button className="btn btn-secondary" onClick={() => respond("down")}>{t.process.down}</button>
+            <button className="btn btn-secondary" onClick={() => respond("left")}>{t.process.left}</button>
+            <button className="btn btn-secondary" onClick={() => respond("right")}>{t.process.right}</button>
           </div>
-          <div style={{ marginTop: 12, textAlign: "center", color: "var(--text-secondary)" }}>进度：{trial} / {MAX_TRIALS}</div>
+          <div style={{ marginTop: 12, textAlign: "center", color: "var(--text-secondary)" }}>{common.progress}: {trial} / {MAX_TRIALS}</div>
         </div>
       )}
 
       {step === "result" && result && (
         <div style={{ textAlign: "center" }}>
-          <h2>{eye === "left" ? "左眼结果" : "右眼结果"}</h2>
+          <h2>{eye === "left" ? t.result.leftTitle : t.result.rightTitle}</h2>
           <p style={{ color: "var(--text-secondary)" }}>
-            平均识别字高：{result.avgSizeMM.toFixed(2)} mm<br />
-            logMAR：{result.logMAR.toFixed(2)}（越低越好）<br />
-            近似 Snellen（6m）：6 / {result.snellenDen.toFixed(1)}
+            {t.result.avgSize}: {result.avgSizeMM.toFixed(2)} mm<br />
+            {t.result.logMAR}: {result.logMAR.toFixed(2)}<br />
+            {t.result.snellen}: 6 / {result.snellenDen.toFixed(1)}
           </p>
           {eye === "left" ? (
             <button
@@ -317,21 +328,21 @@ export function VisionTest({ onComplete }: VisionTestProps) {
                 setCurrentLogMAR(BASE_LOGMAR);
                 setOrientation("up");
                 setStep("practice");
-                speak("请遮住左眼，准备进行右眼练习。");
+                speak(t.process.ttsSwitch);
               }}
             >
-              开始右眼测试
+              {t.result.nextEye}
             </button>
           ) : (
             <>
               <div style={{ marginBottom: 16 }}>
                 {leftResult && (
                   <div style={{ fontSize: "0.95rem", color: "var(--text-secondary)" }}>
-                    左眼 logMAR：{leftResult.logMAR.toFixed(2)}，Snellen：6/{leftResult.snellenDen.toFixed(1)}
+                    {t.result.leftEye} {t.result.logMAR}: {leftResult.logMAR.toFixed(2)}，Snellen：6/{leftResult.snellenDen.toFixed(1)}
                   </div>
                 )}
                 <div style={{ fontSize: "0.95rem", color: "var(--text-secondary)" }}>
-                  右眼 logMAR：{result.logMAR.toFixed(2)}，Snellen：6/{result.snellenDen.toFixed(1)}
+                  {t.result.rightEye} {t.result.logMAR}: {result.logMAR.toFixed(2)}，Snellen：6/{result.snellenDen.toFixed(1)}
                 </div>
               </div>
               <button
@@ -341,7 +352,7 @@ export function VisionTest({ onComplete }: VisionTestProps) {
                   finish();
                 }}
               >
-                保存双眼结果
+                {t.result.save}
               </button>
             </>
           )}

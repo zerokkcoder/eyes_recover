@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface NearFarGameProps {
   onComplete: (result: { score: number; data: any }) => void;
@@ -8,6 +9,10 @@ interface NearFarGameProps {
 
 export function NearFarGame({ onComplete }: NearFarGameProps) {
   const { speak, toggle, enabled } = useTextToSpeech();
+  const { dict } = useLanguage();
+  const t = dict.games.nearFar;
+  const common = dict.games.common;
+  
   const [phase, setPhase] = useState<"idle" | "near" | "far">("idle");
   const [timeLeft, setTimeLeft] = useState(0);
   const [round, setRound] = useState(0);
@@ -18,16 +23,16 @@ export function NearFarGame({ onComplete }: NearFarGameProps) {
   useEffect(() => {
     if (phase === "near") {
       if (round === 0) {
-        speak("开始训练。请盯着屏幕上的字");
+        speak(t.tts.start);
       } else {
-        speak("请盯着屏幕");
+        speak(t.tts.lookNear);
       }
     } else if (phase === "far") {
-      speak("请看向远方");
+      speak(t.tts.lookFar);
     } else if (phase === "idle" && round > 0) {
-      speak("训练完成");
+      speak(t.tts.finish);
     }
-  }, [phase, round, speak]);
+  }, [phase, round, speak, t]);
 
   useEffect(() => {
     if (phase === "idle") return;
@@ -66,24 +71,24 @@ export function NearFarGame({ onComplete }: NearFarGameProps) {
         className="btn" 
         style={{ position: "absolute", top: 16, right: 16, padding: 8, background: "transparent", border: "none", fontSize: "1.2rem" }}
         onClick={toggle}
-        title={enabled ? "关闭语音" : "开启语音"}
+        title={enabled ? common.mute : common.unmute}
       >
         {enabled ? "🔊" : "🔇"}
       </button>
-      <h2 style={{ color: "var(--primary-color)" }}>第二关：远近切换</h2>
+      <h2 style={{ color: "var(--primary-color)" }}>{t.title}</h2>
       <p style={{ color: "var(--text-secondary)", marginBottom: 24 }}>
-        目标：提升晶状体调节灵敏度。<br/>
-        操作：跟随指令，在近处文字和远处目标（窗外/墙角）间快速切换焦点。
+        {t.goal}<br/>
+        {t.instruction}
       </p>
 
       {phase === "idle" ? (
         <button className="btn btn-primary" onClick={start}>
-          开始训练
+          {common.start}
         </button>
       ) : (
         <div style={{ padding: 40 }}>
           <div style={{ fontSize: "1.2rem", marginBottom: 20 }}>
-            进度: {round + 1} / {TOTAL_ROUNDS}
+            {common.progress}: {round + 1} / {TOTAL_ROUNDS}
           </div>
           
           <div 
@@ -102,14 +107,14 @@ export function NearFarGame({ onComplete }: NearFarGameProps) {
           >
             {phase === "near" ? (
               <>
-                <h1 style={{ fontSize: "clamp(3rem, 10vw, 4rem)", color: "var(--primary-color)", margin: 0 }}>近</h1>
-                <p style={{ fontSize: "1.5rem" }}>盯着屏幕上的字</p>
+                <h1 style={{ fontSize: "clamp(3rem, 10vw, 4rem)", color: "var(--primary-color)", margin: 0 }}>{t.near}</h1>
+                <p style={{ fontSize: "1.5rem" }}>{t.lookNear}</p>
                 <div style={{ fontSize: "2rem", marginTop: 20, fontWeight: "bold" }}>{timeLeft}</div>
               </>
             ) : (
               <>
-                <h1 style={{ fontSize: "clamp(2rem, 5vw, 2rem)", color: "#006064", margin: 0 }}>远 ➔</h1>
-                <p style={{ fontSize: "1.5rem" }}>看向窗外或最远处</p>
+                <h1 style={{ fontSize: "clamp(2rem, 5vw, 2rem)", color: "#006064", margin: 0 }}>{t.far} ➔</h1>
+                <p style={{ fontSize: "1.5rem" }}>{t.lookFar}</p>
                 <div style={{ fontSize: "2rem", marginTop: 20, fontWeight: "bold" }}>{timeLeft}</div>
               </>
             )}

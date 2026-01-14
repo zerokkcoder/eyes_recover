@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface GaborGameProps {
   onComplete: (result: { score: number; data: any }) => void;
@@ -8,6 +9,10 @@ interface GaborGameProps {
 
 export function GaborGame({ onComplete }: GaborGameProps) {
   const { speak, toggle, enabled } = useTextToSpeech();
+  const { dict } = useLanguage();
+  const t = dict.games.gabor;
+  const common = dict.games.common;
+  
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
   // Game State
@@ -77,7 +82,7 @@ export function GaborGame({ onComplete }: GaborGameProps) {
 
   // Finish Game logic extracted to be called with latest data
   const finishWithData = (finalHistory: {contrast: number, correct: boolean}[]) => {
-    speak("挑战完成");
+    speak(t.tts.finish);
     // Calculate threshold from last 5 trials or fewer
     const recent = finalHistory.slice(-5);
     const avgContrast = recent.length > 0 
@@ -115,7 +120,7 @@ export function GaborGame({ onComplete }: GaborGameProps) {
     if (correct) {
       setScore(s => s + 10);
       newStreak++;
-      speak("正确");
+      speak(t.tts.correct);
       
       // Adaptive Staircase (3-down 1-up)
       // If correct 3 times in a row, decrease contrast (make harder)
@@ -125,7 +130,7 @@ export function GaborGame({ onComplete }: GaborGameProps) {
       }
     } else {
       newStreak = 0;
-      speak("错误");
+      speak(t.tts.wrong);
       // If wrong, increase contrast (make easier) immediately
       newContrast = Math.min(1.0, contrast * 1.5); // Increase by 50%
     }
@@ -151,7 +156,7 @@ export function GaborGame({ onComplete }: GaborGameProps) {
   }, [round, isPlaying, contrast, targetOrientation, drawGabor]);
 
   const startGame = () => {
-    speak("开始感知训练。请判断条纹方向：向左倾斜还是向右倾斜。");
+    speak(t.tts.start);
     setIsPlaying(true);
     setRound(0);
     setScore(0);
@@ -169,26 +174,26 @@ export function GaborGame({ onComplete }: GaborGameProps) {
         className="btn" 
         style={{ position: "absolute", top: 16, right: 16, padding: 8, background: "transparent", border: "none", fontSize: "1.2rem" }}
         onClick={toggle}
-        title={enabled ? "关闭语音" : "开启语音"}
+        title={enabled ? common.mute : common.unmute}
       >
         {enabled ? "🔊" : "🔇"}
       </button>
 
-      <h2 style={{ color: "var(--primary-color)" }}>弱视感知挑战：Gabor 视标</h2>
+      <h2 style={{ color: "var(--primary-color)" }}>{t.title}</h2>
       <p style={{ color: "var(--text-secondary)", marginBottom: 24 }}>
-        目标：提升视觉对比度敏感性。<br/>
-        操作：判断图案中条纹的倾斜方向（向左 / 向右）。难度会随正确率自动调整。
+        {t.goal}<br/>
+        {t.instruction}
       </p>
 
       {!isPlaying ? (
         <button className="btn btn-primary" onClick={startGame}>
-          开始挑战 ({MAX_ROUNDS}次)
+          {common.start} ({MAX_ROUNDS}{dict.common.unit.times})
         </button>
       ) : (
         <div>
           <div style={{ marginBottom: 16, display: "flex", justifyContent: "space-between", padding: "0 20px" }}>
-             <span>进度: {round + 1} / {MAX_ROUNDS}</span>
-             <span>对比度: {(contrast * 100).toFixed(1)}%</span>
+             <span>{common.progress}: {round + 1} / {MAX_ROUNDS}</span>
+             <span>{t.contrast}: {(contrast * 100).toFixed(1)}%</span>
           </div>
 
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 24 }}>
@@ -210,14 +215,14 @@ export function GaborGame({ onComplete }: GaborGameProps) {
               style={{ height: 60, fontSize: "1.2rem" }}
               onClick={() => handleChoice("left")}
             >
-              ↙️ 向左倾斜
+              {t.left}
             </button>
             <button 
               className="btn btn-secondary" 
               style={{ height: 60, fontSize: "1.2rem" }}
               onClick={() => handleChoice("right")}
             >
-              ↘️ 向右倾斜
+              {t.right}
             </button>
           </div>
         </div>

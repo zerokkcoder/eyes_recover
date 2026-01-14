@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface ConvergenceGameProps {
   onComplete: (result: { score: number; data: any }) => void;
@@ -8,6 +9,10 @@ interface ConvergenceGameProps {
 
 export function ConvergenceGame({ onComplete }: ConvergenceGameProps) {
   const { speak, toggle, enabled } = useTextToSpeech();
+  const { dict } = useLanguage();
+  const t = dict.games.convergence;
+  const common = dict.games.common;
+  
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const startTs = useRef<number | null>(null);
@@ -21,7 +26,7 @@ export function ConvergenceGame({ onComplete }: ConvergenceGameProps) {
       const t = ts - startTs.current;
       
       if (t > DURATION * 1000) {
-        speak("训练完成");
+        speak(dict.games.convergence.tts.finish);
         setRunning(false);
         onComplete({ score: 100, data: { duration: DURATION } });
         return;
@@ -36,7 +41,7 @@ export function ConvergenceGame({ onComplete }: ConvergenceGameProps) {
       raf = requestAnimationFrame(step);
     }
     return () => cancelAnimationFrame(raf);
-  }, [running, onComplete, speak]);
+  }, [running, onComplete, speak, dict, DURATION]);
 
   const sinP = (Math.sin(progress * Math.PI * 2) + 1) / 2;
   const sizeBase = 20;
@@ -50,23 +55,23 @@ export function ConvergenceGame({ onComplete }: ConvergenceGameProps) {
         className="btn" 
         style={{ position: "absolute", top: 16, right: 16, padding: 8, background: "transparent", border: "none", fontSize: "1.2rem" }}
         onClick={toggle}
-        title={enabled ? "关闭语音" : "开启语音"}
+        title={enabled ? common.mute : common.unmute}
       >
         {enabled ? "🔊" : "🔇"}
       </button>
-      <h2 style={{ color: "var(--primary-color)" }}>第三关：集合追踪</h2>
+      <h2 style={{ color: "var(--primary-color)" }}>{t.title}</h2>
       <p style={{ color: "var(--text-secondary)", marginBottom: 24 }}>
-        目标：强化双眼内聚能力。<br/>
-        操作：头部不动，双眼紧盯红点。红点变大靠近时斗鸡眼，变小远离时放松。
+        {t.goal}<br/>
+        {t.instruction}
       </p>
 
       {!running ? (
         <button className="btn btn-primary" onClick={() => { 
-          speak("开始训练，请紧盯小球");
+          speak(t.tts.start);
           setRunning(true); 
           startTs.current = null; 
         }}>
-          开始训练 ({DURATION}秒)
+          {common.start} ({DURATION}{dict.common.unit.sec})
         </button>
       ) : (
         <div style={{ position: "relative", height: "50vh", minHeight: 300, maxHeight: 500, background: "#f9f9f9", borderRadius: 8, overflow: "hidden", border: "1px solid #ddd" }}>
