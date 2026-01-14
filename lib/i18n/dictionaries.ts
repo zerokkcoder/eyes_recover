@@ -36,6 +36,10 @@ export interface Dictionary {
       round: string;
       total: string;
     };
+    notFound: {
+      title: string;
+      desc: string;
+    };
   };
   home: {
     hero: {
@@ -310,6 +314,10 @@ const en: Dictionary = {
       phase: { idle: "Idle", work: "Work", rest: "Rest" },
       round: "Round",
       total: "Total",
+    },
+    notFound: {
+      title: "Page Not Found",
+      desc: "The page you are looking for does not exist or has been moved.",
     },
   },
   home: {
@@ -622,6 +630,10 @@ const zh: Dictionary = {
       phase: { idle: "未开始", work: "工作", rest: "休息" },
       round: "轮次",
       total: "总时长",
+    },
+    notFound: {
+      title: "页面未找到",
+      desc: "页面不存在，或链接已失效。",
     },
   },
   home: {
